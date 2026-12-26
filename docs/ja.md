@@ -9,7 +9,9 @@ npm ci
 npm run build
 ```
 
-## v0.3.0 · search_mainland_trains
+stdio と Streamable HTTP に対応しています。日本語で接続する場合は `/mcp?lang=ja` を指定してください。 [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+
+## search_mainland_trains
 
 西九龍・深圳北・福田・深圳駅発を比較します。at は口岸または西九龍駅への到着予定時刻です。手続き、移動、乗車準備の仮定は順に60・100・90・75分です。allowanceMinutes で変更できます。口岸までの移動時間は含みません。preview を外して発売期間内の日付にすると、内蔵の China Rail から12306に問い合わせます。都市検索は各経路の応答に含まれる駅に限られます。特定の駅を検索する場合は toScope に station を指定します。料金は列車のみです。node check-live.mjs で接続を確認できます。
 

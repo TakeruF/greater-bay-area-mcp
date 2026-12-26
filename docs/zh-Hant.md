@@ -9,7 +9,9 @@ npm ci
 npm run build
 ```
 
-## v0.3.0 · search_mainland_trains
+支援 stdio 與 Streamable HTTP。使用 `/mcp?lang=zh-HK` 即可切換至繁體中文。 [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+
+## search_mainland_trains
 
 比較香港西九龍、深圳北、福田及深圳站出發的列車。at 是抵達口岸或西九龍站的當地時間。預設預留 60、100、90、75 分鐘，可用 allowanceMinutes 調整。未計算前往口岸的路程。刪除 preview 並選擇售票期內的日期即可連線查詢。城市查詢可能遺漏其他車站，可用 toScope=station 指定到站。票價僅含火車部分。執行 node check-live.mjs 測試連線。
 

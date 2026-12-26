@@ -9,7 +9,9 @@ npm ci
 npm run build
 ```
 
-## v0.3.0 · search_mainland_trains
+Both stdio and Streamable HTTP are supported. Use `/mcp?lang=en` for English. [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+
+## search_mainland_trains
 
 Compare trains from West Kowloon, Shenzhen North, Futian or Shenzhen Station. Set at to the local time you reach each crossing. Default allowances of 60, 100, 90 and 75 minutes are planning assumptions for clearance, transfer and boarding. They exclude travel to the crossing. Use allowanceMinutes to adjust them. Remove preview and choose a date within the ticket window for a live search through the bundled China Rail provider. City matching uses one response per route and can miss stations. Use toScope=station for an exact destination. Prices are rail-only CNY. A partial result may omit routes. Run node check-live.mjs for an optional connectivity check.
 

@@ -1,0 +1,33 @@
+name: MCP 兼容性测试
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - name: 测试 stdio 和 HTTP 调用
+        run: |
+          npm run check
+          SERVER_ENTRY=dist/server.mjs node --test test/stdio.test.js
+      - name: 检查香港入境处、港铁和 12306 接口
+        if: matrix.node == 22 && github.event_name != 'pull_request'
+        continue-on-error: true
+        run: npm run smoke -- --live

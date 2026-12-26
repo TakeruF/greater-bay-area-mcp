@@ -9,7 +9,9 @@ npm ci
 npm run build
 ```
 
-## v0.3.0 · search_mainland_trains
+stdio 및 Streamable HTTP를 지원합니다. 한국어로 연결하려면 `/mcp?lang=ko`를 사용하세요. [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+
+## search_mainland_trains
 
 웨스트카오룽, 선전북, 푸톈, 선전역 출발 열차를 비교합니다. at은 심사장이나 웨스트카오룽역에 도착할 현지 시각입니다. 수속과 이동에 각각 60분, 100분, 90분, 75분을 가정하며 allowanceMinutes로 바꿀 수 있습니다. 심사장까지 가는 시간은 제외됩니다. preview를 삭제하고 발매 기간 내의 날짜로 바꾸면 실제 조회를 요청합니다. 도시 검색에는 일부 역이 빠질 수 있습니다. 도착역 지정 시 toScope를 station으로 설정하세요. 운임은 열차 구간만 포함합니다. node check-live.mjs로 연결을 확인할 수 있습니다.
 

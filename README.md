@@ -6,7 +6,7 @@
 
 ## 快速接入
 
-当前版本通过本地标准输入输出（stdio）运行，尚未提供远程 HTTP 接口。请在项目根目录使用 Node.js 22 或以上版本执行以下命令。
+如需本地 stdio 接入，请在项目根目录使用 Node.js 22 或以上版本执行以下命令。
 
 ```sh
 npm ci
@@ -16,7 +16,34 @@ node config.mjs zh-CN
 
 将输出的配置合并到客户端的 mcpServers 中，保留其他服务。客户端通过标准输入输出调用 `node dist/server.mjs`。环境变量 MCP_LANG 控制工具说明及默认回复语言。每次调用也可通过 lang 选择 zh-CN、zh-TW、zh-HK、zh-MO、zh-Hans、zh-Hant、en、ja 或 ko。繁体版本使用同一套译文。
 
-## v0.3.0 · search_mainland_trains
+## v0.4.0 · Streamable HTTP
+
+同一套工具支持本地 stdio 和远程 `/mcp`。SDK 2.5.0 可处理 MCP 2026-07-28 的 `server/discover` 和 2025-11-25 的 `initialize`。HTTP 请求之间不保存会话。默认使用简体中文，访问 `/mcp?lang=zh-HK` 可切换为繁體中文。工具参数 `lang` 只影响当次回复。
+
+### 在 EdgeOne 部署
+
+1. 在 EdgeOne Makers 中导入本仓库，选择 `main` 分支，从仓库根目录构建。使用中国大陆以外的加速区域。`edgeone.json` 已设置构建命令、静态目录 `public` 和香港云函数区域 `ap-hongkong`。免费版无法切换区域，使用免费版时请删除 `cloudFunctions.overseasRegions`，沿用新加坡默认区域。
+2. 在云函数运行环境中设置独立的随机密钥 `MCP_TOKEN`，至少 32 个字符，不含空格。可用 `openssl rand -hex 32` 生成。密钥请保存在密钥管理器中，切勿放入仓库或 URL。按需设置 `MCP_LANG`。
+3. 部署后在支持自定义请求头的客户端中选择 Streamable HTTP，填写 `https://你的域名/mcp`，请求头为 `Authorization: Bearer <密钥>`。仅支持固定密钥，不提供 OAuth 登录。直接用浏览器打开地址无法测试工具。
+
+未配置密钥时返回 503，鉴权失败返回 401。若要允许匿名调用，须先在平台设置访问频率限制，再移除密钥并明确配置 `MCP_PUBLIC=true`。请注意第三方接口的使用限制。HTTP 请求体最大为 64 KiB，仅接受无 Origin 或同源请求，不要缓存 `/mcp`。
+
+### 调用测试
+
+```sh
+npm run check
+npm run smoke -- --live
+```
+
+第一条命令构建并运行测试，用临时密钥在本机启动 HTTP 服务并实际调用工具。第二条命令还会查询香港入境处、港铁和 12306。测试远程地址时，请在本机环境配置同一密钥，再执行以下命令并替换示例域名。
+
+```sh
+MCP_URL=https://example.org/mcp npm run smoke -- --live
+```
+
+可用 `npm run http` 在本机启动服务，默认地址为 `http://127.0.0.1:8787/mcp`，同样需要配置密钥。更新 SDK 时同步修改服务端和客户端的版本，运行 `npm run check` 并检查协商版本。上游数据不可用时，接口测试会报错，不能据此判断列车停运。
+
+## search_mainland_trains
 
 从香港西九龙出发，或经福田口岸转到深圳北站、福田站。另可选经罗湖前往深圳站。at 是抵达口岸或西九龙站的当地时间。可用 options 为各路线指定不同到达时间及预留分钟数。默认分别预留 60、100、90、75 分钟，包含过关、接驳及候车。这些是可调整的规划假设。未计算出发地到口岸的路程，也未确认接驳班次或实际轮候。
 
@@ -83,7 +110,7 @@ plan_crossing 可按口岸到达时间、交通方式和关门前的预留时间
 - [香港入境处等候情况](https://data.gov.hk/en-data/dataset/hk-immd-set28-land-boundary-control-points-waiting-time)约每 15 分钟更新。visitor 为访港旅客，resident 为香港居民。arrQueue 指入境香港，depQueue 指离境香港。等级只表示大致范围，不能相加或当作精确耗时。fetchedAt 是抓取时间。未提供 Last-Modified 时无法核实数据生成时间。网络或数据异常时仅返回开放时间。西九龙没有此项排队数据。
 - [港铁](https://data.gov.hk/en-data/dataset/mtr-data2-nexttrain-data)仅提供近期到站预报。LOW 和 LMC 是港铁站代码，分别对应入境处 LWS 和 LSC。不要用最后一条预报推断末班车。
 - [金巴班次](https://www.hzmbus.com/message.html?tab=1)与[票价](https://wx.hzmbus.com/info/customer/fare.html)为静态参考。按出发地货币显示，00:00 至 05:59 为夜间。优惠资格请查运营方说明。
-- 仅排队、列车及12306查询联网。前者请求所选旅客类别的整份公开数据，后者发送车站代码。内地列车查询向12306发送日期和车站代码。本版未完成对实时接口的在线验证。
+- 仅排队、列车及12306查询联网。前者请求所选旅客类别的整份公开数据，后者发送车站代码。内地列车查询向12306发送日期和车站代码。各实时接口的可用性需在实际部署区域验证。
 
 ## 开发
 

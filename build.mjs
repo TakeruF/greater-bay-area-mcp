@@ -5,7 +5,7 @@ await build({
   entryPoints: ['vendor/entry.ts'],
   platform: 'node',
   format: 'esm',
-  target: 'node22',
+  target: 'node20',
   bundle: true,
   outfile: 'vendor/rail.mjs',
 })
@@ -15,7 +15,7 @@ const { metafile } = await build({
   bundle: true,
   platform: 'node',
   format: 'esm',
-  target: 'node22',
+  target: 'node20',
   banner: {
     js: "import {createRequire as _createRequire} from 'node:module';const require=_createRequire(import.meta.url);",
   },
@@ -45,6 +45,6 @@ await build({
   bundle: true,
   format: 'esm',
   platform: 'node',
-  target: 'node22',
+  target: 'node20',
   outfile: 'dist/check-live.mjs',
 })
