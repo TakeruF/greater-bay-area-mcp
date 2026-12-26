@@ -41,7 +41,7 @@ npm run smoke -- --live
 MCP_URL=https://example.org/mcp npm run smoke -- --live
 ```
 
-可用 `npm run http` 在本机启动服务，默认地址为 `http://127.0.0.1:8787/mcp`，同样需要配置密钥。更新 SDK 时同步修改服务端和客户端的版本，运行 `npm run check` 并检查协商版本。上游数据不可用时，接口测试会报错，不能据此判断列车停运。
+可用 `npm run http` 在本机启动服务，默认地址为 `http://127.0.0.1:8787/mcp`，同样需要配置密钥。更新 SDK 时同步修改服务端和客户端的版本，运行 `npm run check` 并检查协商版本。上游数据不可用时，接口测试会报错，不能据此判断列车停运。12306 请求失败时，可查看对应路线的 `upstream`，区分站名表、匿名会话及余票查询阶段的 HTTP 状态或网络故障。
 
 ## search_mainland_trains
 

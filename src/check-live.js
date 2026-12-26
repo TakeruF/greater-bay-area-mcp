@@ -21,6 +21,7 @@ const report = {
     ok: r.routes[0].status === 'searched',
     status: r.routes[0].status,
     reason: r.routes[0].reason,
+    upstream: r.routes[0].upstream,
   },
 }
 console.log(JSON.stringify(report, null, 2))

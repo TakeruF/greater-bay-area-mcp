@@ -130,7 +130,7 @@ test('HTTP calls distinguish upstream data from a failed live query', async (t) 
   t.mock.method(globalThis, 'fetch', async (input, init) => {
     const u = new URL(input.url ?? input)
     if (u.hostname === '127.0.0.1') return original(input, init)
-    if (!online) throw Error('connection failed')
+    if (!online) throw Error('sensitive details', { cause: { code: 'ENOTFOUND' } })
     if (u.hostname === 'secure1.info.gov.hk') return Response.json({ LWS: { depQueue: 1 } })
     if (u.hostname === 'rt.data.gov.hk') {
       const now = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 19).replace('T', ' ')
@@ -163,6 +163,11 @@ test('HTTP calls distinguish upstream data from a failed live query', async (t) 
     })
     assert.ok(result.isError)
     assert.ok(result.structuredContent.partial)
+    assert.deepEqual(result.structuredContent.routes[0].upstream, {
+      stage: 'stations',
+      network: 'ENOTFOUND',
+    })
+    assert.ok(!JSON.stringify(result).includes('sensitive details'))
   } finally {
     await client.close()
   }

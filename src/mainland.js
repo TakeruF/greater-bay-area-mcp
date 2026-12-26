@@ -2,7 +2,8 @@ import { z } from 'zod'
 import { Rail12306Provider, ticketQueryWindow } from '../vendor/rail.mjs'
 import { pick, compare } from './crossings.js'
 
-const metro = 'https://jtys.sz.gov.cn/zwgk/ztzl/ggqsydw/jt/dt/ywxx/dtxlxx/content/post_11086812.html'
+const metro =
+  'https://jtys.sz.gov.cn/zwgk/ztzl/ggqsydw/jt/dt/ywxx/dtxlxx/content/post_11086812.html'
 const routes = {
   west_kowloon: {
     port: 'WKS',
@@ -270,12 +271,43 @@ export async function mainland(args, dependencies = {}) {
   if (args.preview) return response
   const now = dependencies.now ?? new Date()
   const deadline = AbortSignal.timeout(30000)
-  const provider =
-    dependencies.provider ??
-    new Rail12306Provider(
-      (url, init) => fetch(url, { ...init, signal: AbortSignal.any([init.signal, deadline]) }),
-      () => now,
-    )
+  // 仅报告请求阶段和状态，避免记录请求参数、Cookie 或上游正文。
+  let diagnostic
+  async function request(url, init) {
+    const path = new URL(url).pathname
+    const stage = path.endsWith('station_name.js')
+      ? 'stations'
+      : path.endsWith('/init')
+        ? 'session'
+        : 'tickets'
+    try {
+      const result = await fetch(url, { ...init, signal: AbortSignal.any([init.signal, deadline]) })
+      diagnostic = { stage, httpStatus: result.status }
+      return result
+    } catch (error) {
+      const code = error.cause?.code
+      const allowed = [
+        'ENOTFOUND',
+        'EAI_AGAIN',
+        'ECONNRESET',
+        'ECONNREFUSED',
+        'UND_ERR_CONNECT_TIMEOUT',
+        'CERT_HAS_EXPIRED',
+        'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+        'UNABLE_TO_GET_ISSUER_CERT_LOCALLY',
+      ]
+      diagnostic = {
+        stage,
+        network: allowed.includes(code)
+          ? code
+          : error.name === 'TimeoutError'
+            ? 'TIMEOUT'
+            : 'UNAVAILABLE',
+      }
+      throw error
+    }
+  }
+  const provider = dependencies.provider ?? new Rail12306Provider(request, () => now)
   let destination, blocked
   const cmp = (x, y) =>
     (args.sort === 'fare'
@@ -299,6 +331,7 @@ export async function mainland(args, dependencies = {}) {
       r.reason = blocked || 'TIMEOUT'
       continue
     }
+    diagnostic = undefined
     try {
       destination ??= await resolve(provider, args.to, args.toScope)
       response.requestStation = destination.anchor.name
@@ -314,6 +347,8 @@ export async function mainland(args, dependencies = {}) {
     } catch (e) {
       r.status = 'failed'
       r.reason = /^[A-Z_]+$/.test(e.code) ? e.code : 'PROVIDER_UNAVAILABLE'
+      if (diagnostic && /^(UPSTREAM_|RATE_LIMITED|NETWORK_TIMEOUT)/.test(r.reason))
+        r.upstream = diagnostic
       if (
         !destination ||
         ['RATE_LIMITED', 'NETWORK_TIMEOUT', 'UPSTREAM_QUERY_REJECTED'].includes(r.reason)

@@ -93,6 +93,7 @@ try {
           name,
           'unavailable',
           data?.routes?.[0]?.reason || data?.routes?.[0]?.status || '',
+          data?.routes?.[0]?.upstream ?? '',
         )
         process.exitCode = 1
       } else console.log(name, 'OK')
